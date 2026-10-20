@@ -25,7 +25,9 @@ import (
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/controller/controllerutil"
+	"sigs.k8s.io/controller-runtime/pkg/event"
 	"sigs.k8s.io/controller-runtime/pkg/log"
+	"sigs.k8s.io/controller-runtime/pkg/predicate"
 
 	"fmt"
 	"os"
@@ -511,5 +513,12 @@ func (r *SysdigTeamGoReconciler) SetupWithManager(mgr ctrl.Manager) error {
 	r.Log = ctrl.Log.WithName("controllers").WithName("SysdigTeam")
 	return ctrl.NewControllerManagedBy(mgr).
 		For(&opsv1alpha1.SysdigTeam{}).
+		WithEventFilter(predicate.Funcs{UpdateFunc: shouldReconcileSysdigTeamUpdate}).
 		Complete(r)
+}
+
+func shouldReconcileSysdigTeamUpdate(e event.UpdateEvent) bool {
+	// ponytail: status updates must not trigger another Sysdig API request.
+	return e.ObjectOld.GetGeneration() != e.ObjectNew.GetGeneration() ||
+		(e.ObjectOld.GetDeletionTimestamp() == nil && e.ObjectNew.GetDeletionTimestamp() != nil)
 }

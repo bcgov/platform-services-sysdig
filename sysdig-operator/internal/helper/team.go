@@ -128,12 +128,12 @@ func CreateTeam(apiEndpoint, token, name, description, product string, namespace
 			"hasInfrastructureEvents": true,
 			"hasAwsData":              false,
 			"hasRapidResponse":        false,
-			"hasAgentCli":             true,
+			"hasAgentCli":             false,
 			"hasBeaconMetrics":        true,
 		}
 	} else {
 		perms = map[string]bool{
-			"hasSysdigCaptures":       true,
+			"hasSysdigCaptures":       false,
 			"hasInfrastructureEvents": false,
 			"hasAwsData":              false,
 			"hasRapidResponse":        false,

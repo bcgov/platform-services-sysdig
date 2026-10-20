@@ -122,6 +122,7 @@ func CreateTeam(apiEndpoint, token, name, description, product string, namespace
 
 	// TODO: {"type":"unprocessable_entity","message":"Teamless custom events not available in Secure","details":[]}
 	perms := map[string]bool{}
+	theme := "#73A1F7"
 	if product == "monitor" {
 		perms = map[string]bool{
 			"hasSysdigCaptures":       false,
@@ -132,6 +133,7 @@ func CreateTeam(apiEndpoint, token, name, description, product string, namespace
 			"hasBeaconMetrics":        true,
 		}
 	} else {
+		theme = "#EE635E"
 		perms = map[string]bool{
 			"hasSysdigCaptures":       false,
 			"hasInfrastructureEvents": false,
@@ -152,7 +154,7 @@ func CreateTeam(apiEndpoint, token, name, description, product string, namespace
 		Scopes:                    scopes,
 		ZoneIDs:                   zoneIDs,
 		IsAllZones:                isAllZones,
-		UISettings:                UISettings{Theme: "#EE635E"},
+		UISettings:                UISettings{Theme: theme},
 		AdditionalTeamPermissions: perms,
 	}
 	return postTeam(url, token, reqBody)

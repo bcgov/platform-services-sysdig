@@ -241,8 +241,14 @@ func (r *SysdigTeamGoReconciler) Reconcile(ctx context.Context, req ctrl.Request
 				return ctrl.Result{}, fmt.Errorf("delete Secure team: %w", err)
 			}
 		}
+		if strings.HasSuffix(req.Namespace, "-tools") {
+			projectID := strings.TrimSuffix(req.Namespace, "-tools")
+			if err := helpers.DeleteZone(ctx, sysdigAppEndpoint(), token, projectID); err != nil {
+				return ctrl.Result{}, fmt.Errorf("delete Secure zone: %w", err)
+			}
+		}
 
-		// Keep the finalizer until both teams are gone; retries are safe after a partial delete.
+		// Keep the finalizer until both teams and the zone are gone; retries are safe after a partial delete.
 		removed := controllerutil.RemoveFinalizer(&sysdigTeam, sysdigTeamFinalizer)
 		removedOld := controllerutil.RemoveFinalizer(&sysdigTeam, sysdigTeamFinalizerOld)
 		if removed || removedOld {
@@ -518,7 +524,6 @@ func (r *SysdigTeamGoReconciler) SetupWithManager(mgr ctrl.Manager) error {
 }
 
 func shouldReconcileSysdigTeamUpdate(e event.UpdateEvent) bool {
-	// ponytail: status updates must not trigger another Sysdig API request.
 	return e.ObjectOld.GetGeneration() != e.ObjectNew.GetGeneration() ||
 		(e.ObjectOld.GetDeletionTimestamp() == nil && e.ObjectNew.GetDeletionTimestamp() != nil)
 }
